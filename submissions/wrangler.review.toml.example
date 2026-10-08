@@ -12,6 +12,9 @@ GITHUB_REPO = "Poem_Ulysses"
 PUBLIC_SITE_URL = "https://zhege712-crypto.github.io/Poem_Ulysses/"
 PARTNER_BASE_URL = "https://REPLACE_WITH_REVIEW_WORKER_HOST/"
 GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_WEB_CLIENT_ID"
+# Optional: leave absent until a consumers-capable Web application is registered.
+# Put MICROSOFT_CLIENT_SECRET in Worker Secrets, never here.
+# MICROSOFT_CLIENT_ID = "REPLACE_WITH_MICROSOFT_APPLICATION_CLIENT_ID"
 
 [[ratelimits]]
 name = "BURST_LIMITER"

@@ -2,6 +2,8 @@
 
 公开网页仍由 GitHub Pages 托管。两个 Cloudflare Workers 共用一座 D1 数据库：`public.mjs` 接收投稿和私密状态查询；`review.mjs` 提供审核页面并发布到 GitHub。两个 Worker 必须分开部署，只给审核 Worker 配置 GitHub 写入凭证。
 
+Google／个人 Microsoft 合作登录与身份关联层的架构、注册步骤、迁移前检查、完整备份、保留验证、回退和恢复流程见 [身份服务说明](../docs/partner-identities.md)。现有正式库已部署 partners/security/writing 迁移，本轮只新增一次 `identity-schema.sql`；不得重复执行旧迁移。Microsoft 配置未完成时显示暂未开放，Google、既有会话和普通投稿继续使用。
+
 ## 网络受限时的备用投稿
 
 ### 可选写作信息
@@ -66,25 +68,19 @@ wrangler deploy --config wrangler.review.toml
 
 ## 稳定合作伙伴
 
-普通匿名投稿继续使用现有流程。`partners.html` 跳转到审核 Worker 的 `/partners`：Google 登录后申请，由维护者在 `/collaborators` 核实身份、绑定固定作者 ID，并逐篇选择可管理的历史作品。相同笔名不会自动取得权限。一个作者资料只绑定一个账号；暂停权限会撤销其所有合作登录会话。
+普通匿名投稿继续使用现有流程。`partners.html` 跳转到审核 Worker 的 `/partners`：Google 或个人 Microsoft 登录后申请，由维护者在 `/collaborators` 核实身份、绑定固定作者 ID，并逐篇选择可管理的历史作品。相同邮箱、显示名或笔名不会自动合并账号或取得权限。一个作者资料只绑定一个内部账号；暂停权限会撤销其所有合作登录会话，所有登录方式遵循同一审批状态。
 
-合作伙伴可建立/删除未送审草稿，修改自己的待审稿件、查看最近 10 个保存版本、撤回待审投稿，维护自己的作者简介、标签和 HTTPS 链接。笔名、别名与归属仍由维护者确认；配图由维护者在作品管理后台处理。账号标识采用 Google 的不可变 `sub`，邮箱不作为归属依据。
+合作伙伴可建立/删除未送审草稿，修改自己的待审稿件、查看最近 10 个保存版本、撤回待审投稿，维护自己的作者简介、标签和 HTTPS 链接。笔名、别名与归属仍由维护者确认；配图由维护者在作品管理后台处理。内部账号保持 `partners.id`；登录身份使用 provider + issuer + subject，邮箱不作为归属依据。一个账号最多显式绑定 8 个身份；账号安全页提供两步验证的绑定及防止失去最后一个可用登录方式的解绑，成功后撤销全部旧会话。
 
-已发表作品只允许保存修订草稿或提交修订请求。维护者在 `/revisions` 对照申请时的公开版本和提议版本，批准后才更新原诗歌 ID。版本号、投稿时间戳、逐诗内容哈希及 GitHub 文件 SHA 一起阻止覆盖并发修改；公开作品发生变动时，作者须明确更新对照并重送修订。修订重试使用操作标记避免重复写入。作品作者归属改变后原账号编辑被阻止，需维护者核实。Google 会话不赋予维护者 GitHub 审核权限。
+已发表作品只允许保存修订草稿或提交修订请求。维护者在 `/revisions` 对照申请时的公开版本和提议版本，批准后才更新原诗歌 ID。版本号、投稿时间戳、逐诗内容哈希及 GitHub 文件 SHA 一起阻止覆盖并发修改；公开作品发生变动时，作者须明确更新对照并重送修订。修订重试使用操作标记避免重复写入。作品作者归属改变后原账号编辑被阻止，需维护者核实。合作会话不赋予维护者 GitHub 审核权限。
 
 ### 首次启用
 
 1. Google Auth Platform 创建 Web OAuth 客户端，回调 URI 精确为 `https://poem-submissions-review.zhege712-872.workers.dev/partner-auth/callback`；JavaScript 来源可以留空。仅请求 `openid email`。应用首页为本站、隐私说明为本站 `privacy.html`。
 2. 设置 `GOOGLE_CLIENT_ID` 普通变量、`GOOGLE_CLIENT_SECRET` Secret、`PARTNER_BASE_URL` 固定 HTTPS 根地址。不要提交客户端密钥或 Google 下载的凭证 JSON。既有 `SESSION_SECRET` 继续使用，合作会话以独立随机凭证及数据库哈希保存，不和维护者 Cookie 混用。
-3. **先执行增加表的迁移，再部署审核 Worker**：
+3. **当前迁移与部署参照 [身份服务说明](../docs/partner-identities.md)**。正式库的 partners/security/writing 已完成，仅执行新增身份迁移一次。全新隔离数据库才按 schema → partners → security → writing → identity 顺序各初始化一次；测试夹具会自动初始化。运行 `node --test submissions/*.test.mjs` 验证当前代码。
 
-```text
-wrangler d1 execute poem-submissions --remote --file submissions/partners-schema.sql --config submissions/wrangler.review.toml
-wrangler deploy --config submissions/wrangler.review.toml
-node --test submissions/partners.test.mjs submissions/workers.test.mjs submissions/review-published.test.mjs
-```
-
-迁移只增加表/索引，不修改现有投稿和查询权限；可重复执行。回退到旧 Worker 代码时保留这些表，不删除真实账号/稿件。合作工作台不含第三方脚本，登录短暂使用的 Google 访问令牌不入库。登录状态值单次使用；会话最长 7 天，最多 20 个同时存在的账号会话。每日任务清理过期会话、验证状态、访问计数，以及结束 30 天后的修订正文和历史副本；原投稿被清理后也清理合作账号中的投稿副本。未送审草稿保留到本人删除或联系维护者删除，账号删除也由维护者核实后处理。
+身份迁移保留旧账号主键、投稿和归属，但需要重建旧 Google 约束，必须完整备份、离线演练、冻结及迁移后保留验证，禁止重复执行。使用新身份后不能直接回退到旧 Google-only Worker；受限回退说明及断言脚本见身份服务文档。合作工作台不含第三方脚本，登录短暂使用的 Google／Microsoft 令牌不入库。登录状态值单次使用；会话最长 7 天，最多 20 个同时存在的账号会话。每日任务清理过期会话、验证状态、访问计数，以及结束 30 天后的修订正文和历史副本；原投稿被清理后也清理合作账号中的投稿副本。未送审草稿保留到本人删除或联系维护者删除，账号删除也由维护者核实后处理。
 
 Google 外部应用只请求基本身份权限时适用 Testing 限制的例外；本工作台仅请求 `openid email`，不依赖把每位合作伙伴加入 Google 测试名单，也不请求离线刷新令牌。参见 [Google 官方目标对象说明](https://support.google.com/cloud/answer/15549945?hl=en)。如果以后增加其他权限，要重新核对测试名单、发布和验证要求。基本登录权限不读取邮件/云盘；Google Workspace 账号仍可能受所属组织策略限制。Google 登录依赖读者可访问 Google；无法访问时保留普通/邮件投稿。
 
@@ -111,9 +107,9 @@ Google 外部应用只请求基本身份权限时适用 Testing 限制的例外�
 
 ## 账号安全加固（2026-10-03）
 
-### 部署顺序
+### 历史部署顺序（正式库已完成）
 
-先执行 `wrangler d1 execute poem-submissions --remote --config submissions/wrangler.review.toml --file submissions/security-schema.sql`，然后部署审核 Worker 和公开 Worker。此迁移只新增表，不更改投稿、作者绑定或诗歌数据。两个配置新增 `BURST_LIMITER`，需要 Wrangler 4.36.0 或更高版本；账号计划保持 Free，不需要增加 Secret。
+以下记录 2026-10-03 的已完成部署，**当前正式库不要重跑 security-schema.sql**。当时先执行安全增量迁移，然后部署审核 Worker 和公开 Worker；只新增表，不更改投稿、作者绑定或诗歌数据。两个配置新增 `BURST_LIMITER`，需要 Wrangler 4.36.0 或更高版本；账号计划保持 Free，不需要增加 Secret。当前身份迁移改用本文顶部链接的检查与发布步骤。
 
 维护者旧版签名 Cookie 在部署后失效，需要重新通过 GitHub 登录。合作伙伴的已有随机会话继续有效。维护者 Cookie 8 小时、合作伙伴 Cookie 7 天；数据库只存凭证哈希，两类权限独立。`/security` 为维护者账号安全页，`/partner-security` 为合作账号安全页，两者能退出当前、其他或全部自己的会话。浏览器标签只存粗略类别，不能证明真实设备身份。
 

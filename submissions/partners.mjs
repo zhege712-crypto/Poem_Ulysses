@@ -1,5 +1,5 @@
 import { writing, storedWriting } from './writing.mjs';
-import { partnerJson as json, partnerIdentity, partnerConfigured, samePartnerOrigin, digest, randomToken } from './partner-auth.mjs';
+import { partnerJson as json, partnerIdentity, partnerIdentityRoutes, partnerConfigured, samePartnerOrigin, digest, randomToken } from './partner-auth.mjs';
 import { partnerPage } from './partner-ui.mjs';
 import { privateRate, rateReply, audited, sessionRoutes, submissionsPaused } from './security.mjs';
 import { securityPage } from './security-ui.mjs';
@@ -54,12 +54,14 @@ export async function partnerRoutes(request, env, ops) {
   if (url.pathname==='/partner-security' && request.method==='GET') return securityPage(true);
   if (!url.pathname.startsWith('/api/partners/')) return null;
   try {
-    if (!partnerConfigured(env)) return json({error:'Google 登录尚未配置，普通投稿仍可使用。'},503);
+    if (!partnerConfigured(env)) return json({error:'合作登录尚未配置，普通投稿仍可使用。'},503);
     if (request.method!=='GET' && !samePartnerOrigin(request,env)) fail('请求来源无效',403);
     const person=await partnerIdentity(request,env);
-    if (!person) fail('请先使用 Google 登录',401);
+    if (!person) fail('请先登录合作账号',401);
     if (!await privateRate(request,env,'partner:'+person.id)) return rateReply();
     return await audited(request,env,'partner:'+person.id,async()=>{
+    const identities=await partnerIdentityRoutes(request,env,person);
+    if(identities)return identities;
     const session=await sessionRoutes(request,env,{kind:'partner',owner:person.id,accountLabel:person.email,sessionHash:person.session_hash,authenticatedAt:person.authenticated_at});
     if(session)return session;
     if (url.pathname==='/api/partners/me' && request.method==='GET') return json({person:publicPerson(person)});

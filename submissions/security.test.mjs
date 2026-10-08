@@ -36,7 +36,7 @@ test('maintainer session controls never expose credential hashes and cannot revo
 
 test('partner can revoke an individual or all own sessions while other partners stay logged in',async()=>{const f=fixture();try{
   await f.person();await f.person('u2','active','b');const extra='f'.repeat(64);
-  f.sql.prepare('INSERT INTO partner_sessions VALUES (?,?,?,?)').run(await tokenHash(extra),'u1',new Date(Date.now()+3600000).toISOString(),now());
+  f.sql.prepare('INSERT INTO partner_sessions(session_hash,partner_id,expires_at,created_at) VALUES (?,?,?,?)').run(await tokenHash(extra),'u1',new Date(Date.now()+3600000).toISOString(),now());
   let list=await data(await f.call('/api/partners/security/sessions'));assert.equal(list.sessions.length,2);
   const other=list.sessions.find(s=>!s.current);await data(await f.call('/api/partners/security/sessions','POST',{action:'revoke',id:other.id}));
   await data(await f.call('/api/partners/me','GET',undefined,{token:extra}),401);
