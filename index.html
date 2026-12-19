@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <script>try { localStorage.removeItem('gh_creds'); sessionStorage.removeItem('admin_auth'); } catch (_) {}</script>
 <title>诗歌漂流 · Poem's Ulysses</title>
 <meta name="description" content="诗歌漂流 — 一份希望向你传递的东西">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400&family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --paper: #F7F5F0;
@@ -802,6 +803,7 @@ html body .recent-item {margin-inline:0}
  html body .recent-item .ri-title,html body .recent-item .ri-meta {max-width:100%;white-space:normal;overflow-wrap:anywhere}
 }
 </style>
+<link rel="stylesheet" href="assets/md3-theme.css">
 </head>
 <body>
 <!-- public-ui contract: Read / Operate. Approved manuscript palette, short Greek geometry, restrained rust accents. Real content leads; clear navigation and named theme controls. Intro and data semantics preserved. Finish: independent review and task-specific documentation. -->
@@ -826,7 +828,7 @@ html body .recent-item {margin-inline:0}
     <a class="logo" href="index.html">诗歌<span>漂流</span></a>
     <nav>
       <ul>
-        <li><a href="index.html" class="active">首页</a></li>
+        <li><a href="index.html" class="active" aria-current="page">首页</a></li>
         <li><a href="directory.html">目录</a></li>
         <li><a href="authors.html">同志们</a></li>
         <li><a href="voyage.html">漂流</a></li>
