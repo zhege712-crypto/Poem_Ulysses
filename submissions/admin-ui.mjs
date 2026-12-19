@@ -1,9 +1,11 @@
+import { MD3_WORKER_CSS } from './md3-styles.mjs';
 import { WRITING_SCRIPT } from './writing-ui.mjs';
 export const ADMIN_HTML = String.raw`﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>诗歌漂流 · 管理后台</title>
 <meta name="robots" content="noindex, nofollow">
 <style>
@@ -439,6 +441,8 @@ button.danger:hover { background: var(--clay); color: var(--paper); }
   .tab-bar button { padding: 10px 14px; font-size: 0.6rem; }
   .view-head { flex-wrap: wrap; }
 }
+
+${MD3_WORKER_CSS}
 </style>
 </head>
 <body>
