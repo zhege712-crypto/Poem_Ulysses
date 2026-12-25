@@ -81,28 +81,28 @@ html[data-theme="dark"] {
 }
 html[data-theme="eye-care"], html[data-theme="eye"] {
   color-scheme: light;
-  --md-sys-color-primary: #4A653A;
-  --md-sys-color-on-primary: #FFFFFF;
-  --md-sys-color-primary-container: #CBEBB5;
-  --md-sys-color-on-primary-container: #0A2102;
-  --md-sys-color-secondary: #56624B;
-  --md-sys-color-secondary-container: #D9E7CA;
-  --md-sys-color-on-secondary-container: #141E0C;
-  --md-sys-color-tertiary: #7A5938;
-  --md-sys-color-tertiary-container: #F9DEC2;
-  --md-sys-color-on-tertiary-container: #2C1601;
-  --md-sys-color-error: #A62B2B;
-  --md-sys-color-error-container: #FCDAD7;
-  --md-sys-color-on-error-container: #410002;
-  --md-sys-color-surface: #EEF4E7;
-  --md-sys-color-surface-container-lowest: #F8FCF3;
-  --md-sys-color-surface-container-low: #E7EFE0;
-  --md-sys-color-surface-container: #E0E9D8;
-  --md-sys-color-surface-container-high: #D8E3CE;
-  --md-sys-color-on-surface: #1D2418;
-  --md-sys-color-on-surface-variant: #46513E;
-  --md-sys-color-outline: #75806B;
-  --md-sys-color-outline-variant: #C3CEB7;
+  --md-sys-color-primary: #375229;
+  --md-sys-color-on-primary: #F4F8F0;
+  --md-sys-color-primary-container: #B8CFA6;
+  --md-sys-color-on-primary-container: #14220B;
+  --md-sys-color-secondary: #47543E;
+  --md-sys-color-secondary-container: #C2D0B6;
+  --md-sys-color-on-secondary-container: #182311;
+  --md-sys-color-tertiary: #684D2E;
+  --md-sys-color-tertiary-container: #DEC9AE;
+  --md-sys-color-on-tertiary-container: #261807;
+  --md-sys-color-error: #8E2424;
+  --md-sys-color-error-container: #E5BEBA;
+  --md-sys-color-on-error-container: #3B0808;
+  --md-sys-color-surface: #D7E0CE;
+  --md-sys-color-surface-container-lowest: #E0E7D8;
+  --md-sys-color-surface-container-low: #CFD9C5;
+  --md-sys-color-surface-container: #C7D2BC;
+  --md-sys-color-surface-container-high: #BFCBB3;
+  --md-sys-color-on-surface: #1B2217;
+  --md-sys-color-on-surface-variant: #394533;
+  --md-sys-color-outline: #5D6A54;
+  --md-sys-color-outline-variant: #A5B29A;
 }
 body {
   background: var(--md-sys-color-surface) !important;
